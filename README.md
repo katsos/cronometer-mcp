@@ -1,8 +1,22 @@
 # Cronometer MCP Server
 
+> **This is an independently hosted fork** of [atticoos/cronometer-mcp](https://github.com/atticoos/cronometer-mcp), which built the server. Connect to:
+>
+> ```text
+> https://cronometer-mcp.unicorn-lab.workers.dev/mcp
+> ```
+>
+> It differs from the original in these ways:
+>
+> - Sign-in completes from Meta AI, and the button shows progress ([atticoos/cronometer-mcp#76](https://github.com/atticoos/cronometer-mcp/pull/76)).
+> - Clients other than ChatGPT are told to sign in again when a Cronometer session expires (same pull request).
+> - It keeps [pseudonymous usage counts](#usage-statistics) and has its own [privacy notice](https://cronometer-mcp.unicorn-lab.workers.dev/privacy).
+>
+> It runs on a best-effort basis on Cloudflare's free plan and may be unavailable at times.
+
 Connect Cronometer to ChatGPT, Claude, and other AI assistants to review your nutrition, log meals, and explore your tracking history in conversation.
 
-Cronometer MCP is an unofficial, hosted [Model Context Protocol (MCP)](https://modelcontextprotocol.io) server that gives compatible assistants access to your Cronometer account through OAuth sign-in, with nothing to install. It supports reading your data and making changes to your food diary, custom foods, and recipes. Website and setup guides: [cronometer-mcp.dev](https://cronometer-mcp.dev).
+Cronometer MCP is an unofficial, hosted [Model Context Protocol (MCP)](https://modelcontextprotocol.io) server that gives compatible assistants access to your Cronometer account through OAuth sign-in, with nothing to install. It supports reading your data and making changes to your food diary, custom foods, and recipes.
 
 ## What you can do
 
@@ -14,8 +28,7 @@ Cronometer MCP is an unofficial, hosted [Model Context Protocol (MCP)](https://m
 
 ## Connect your assistant
 
-- [Set up Cronometer MCP in ChatGPT](https://cronometer-mcp.dev/setup/chatgpt)
-- [Set up Cronometer MCP in Claude](https://cronometer-mcp.dev/setup/claude)
+The original project has illustrated guides for [ChatGPT](https://cronometer-mcp.dev/setup/chatgpt) and [Claude](https://cronometer-mcp.dev/setup/claude). They show the original server's URL; use the one below to connect to this server.
 
 You need a Cronometer account and an MCP client that supports remote HTTP servers with OAuth authentication.
 
@@ -23,7 +36,7 @@ You need a Cronometer account and an MCP client that supports remote HTTP server
 2. Enter the server URL:
 
    ```text
-   https://mcp.cronometer-mcp.dev/mcp
+   https://cronometer-mcp.unicorn-lab.workers.dev/mcp
    ```
 
 3. Review the requested read and write access, then complete the browser sign-in flow with your Cronometer username, password, and one-time code if required.
@@ -55,6 +68,10 @@ The sign-in screen requests read and write access. The OAuth scope is still name
 
 If a Cronometer session expires, follow the sign-in prompt from your MCP client, then retry the tool. The server discards your password after sign-in.
 
+### Usage statistics
+
+For each sign-in and tool call, this server counts the type of assistant, the tool name, whether it worked, and how long it took, under a keyed pseudonym. Names, emails, IP addresses, tool arguments, and diary data are not recorded in these statistics. See [`usage-analytics.ts`](apps/cronometer-mcp/src/usage-analytics.ts).
+
 ## Available tools
 
 | Area | Tools |
@@ -79,7 +96,7 @@ If a Cronometer session expires, follow the sign-in prompt from your MCP client,
 
 ## Development and self-hosting
 
-See the [development guide](docs/development.md) for local setup, Cloudflare deployment, authentication details, secrets, and CI configuration. The mobile API contract is maintained in [`specs/cronometer-mobile.yaml`](specs/cronometer-mobile.yaml).
+See the [development guide](docs/development.md) for local setup, Cloudflare deployment, authentication details, secrets, and CI configuration. This server is deployed with [`wrangler.personal.jsonc`](apps/cronometer-mcp/wrangler.personal.jsonc); to host your own, replace its KV namespace ID with yours. The mobile API contract is maintained in [`specs/cronometer-mobile.yaml`](specs/cronometer-mobile.yaml).
 
 ## Acknowledgments
 
