@@ -20,11 +20,13 @@ import {
   holdTraceUntilBodyDone,
   instrumentToolRegistration,
   RedactingSpanProcessor,
+  type ToolCallRecord,
 } from "./observability";
 import { sentryOptions } from "./sentry";
 import { createToolCallLogSink, parseOtlpHeaders } from "./tool-call-log";
 import { env as workerEnv, waitUntil } from "cloudflare:workers";
 import { telemetryUserId } from "./telemetry-user";
+import { recordToolCall } from "./usage-analytics";
 import { clientPlatform, clientUserAgent } from "./client-platform";
 
 type RuntimeEnv = Env & { OAUTH_PROVIDER: OAuthHelpers };
@@ -68,7 +70,7 @@ export function createServer(
 // single LogQL query over any range instead of day-by-day Tempo scans.
 function toolCallLogSink() {
   const env = workerEnv as Partial<Env>;
-  return createToolCallLogSink(
+  const ship = createToolCallLogSink(
     {
       tracesEndpoint: env.OTEL_EXPORTER_OTLP_ENDPOINT,
       headers: parseOtlpHeaders(env.OTEL_EXPORTER_OTLP_HEADERS),
@@ -76,6 +78,10 @@ function toolCallLogSink() {
     },
     waitUntil,
   );
+  return (record: ToolCallRecord) => {
+    recordToolCall(env.USAGE, record);
+    ship?.(record);
+  };
 }
 
 const mcpHandler = {

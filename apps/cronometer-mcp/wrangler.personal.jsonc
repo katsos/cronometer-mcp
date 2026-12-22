@@ -1,0 +1,39 @@
+// Personal deployment: npx wrangler deploy -c wrangler.personal.jsonc
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "cronometer-mcp",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-08-20",
+	"compatibility_flags": [
+		"nodejs_compat",
+		"global_fetch_strictly_public"
+	],
+	"preview_urls": false,
+	"workers_dev": true,
+	// Plain-text (non-secret) vars. CI preview deploys override OTEL_SERVICE_NAME
+	// with --var so preview traces are separable from production.
+	"vars": {
+		"OTEL_SERVICE_NAME": "cronometer-mcp"
+	},
+	"kv_namespaces": [
+		{
+			"binding": "OAUTH_KV",
+			"id": "496a31f0cb504564b7011c7b06d784ee"
+		}
+	],
+	// Pseudonymous usage counts; read them with: node scripts/usage.mjs
+	"analytics_engine_datasets": [
+		{
+			"binding": "USAGE",
+			"dataset": "cronometer_usage"
+		}
+	],
+	// Errors only: per-request logs would record each visitor's URL and headers.
+	"observability": {
+		"enabled": true,
+		"logs": {
+			"enabled": true,
+			"invocation_logs": false
+		}
+	}
+}

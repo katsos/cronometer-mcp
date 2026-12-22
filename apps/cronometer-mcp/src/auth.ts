@@ -16,6 +16,8 @@ import { SUBMIT_SCRIPT_HASH } from "./consent/submit-script";
 import { clientPlatform } from "./client-platform";
 import { authorizationLogPayload, classifySignup, markSignedIn, type SignupStatus } from "./signup-log";
 import { telemetryUserId } from "./telemetry-user";
+import { PRIVACY_TEXT } from "./privacy";
+import { recordSignIn } from "./usage-analytics";
 import { createOtlpLogSender, parseOtlpHeaders } from "./tool-call-log";
 
 const FLOW_PREFIX = "cronometer:auth-flow:";
@@ -44,6 +46,12 @@ export const authHandler = {
 
     if (url.pathname === "/" && request.method === "GET") {
       return new Response("Cronometer MCP is running. Connect an MCP client at /mcp.", {
+        headers: { "Content-Type": "text/plain; charset=utf-8", ...NOINDEX },
+      });
+    }
+
+    if (url.pathname === "/privacy" && request.method === "GET") {
+      return new Response(PRIVACY_TEXT, {
         headers: { "Content-Type": "text/plain; charset=utf-8", ...NOINDEX },
       });
     }
@@ -236,16 +244,13 @@ async function logAuthorization(
     },
     waitUntil,
   );
-  if (!send) return;
+  if (!send && !env.USAGE) return;
   const userId = await telemetryUserId(env.TELEMETRY_USER_ID_SECRET, cronometerUserId).catch(
     () => undefined,
   );
-  send(
-    authorizationLogPayload(
-      { status, platform: clientPlatform(clientName), userId, timeMs: Date.now() },
-      env.OTEL_SERVICE_NAME ?? "cronometer-mcp",
-    ),
-  );
+  const record = { status, platform: clientPlatform(clientName), userId, timeMs: Date.now() };
+  recordSignIn(env.USAGE, record);
+  send?.(authorizationLogPayload(record, env.OTEL_SERVICE_NAME ?? "cronometer-mcp"));
 }
 
 function loginPage(options: {

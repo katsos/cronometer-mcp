@@ -189,7 +189,7 @@ const ConsentPage: FC<ConsentPageProps> = (props) => {
           <footer class="foot">
             <span>
               Unofficial integration, not affiliated with Cronometer.{" "}
-              <a href="https://cronometer-mcp.dev/privacy" target="_blank" rel="noreferrer">
+              <a href="/privacy" target="_blank" rel="noreferrer">
                 Privacy policy
               </a>
             </span>

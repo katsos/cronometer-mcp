@@ -9,6 +9,8 @@ declare global {
     // HMAC key for the pseudonymous `enduser.pseudo.id` span attribute. When
     // unset, tool spans carry no user identifier.
     readonly TELEMETRY_USER_ID_SECRET?: string;
+    // Usage counts for self-hosted servers (see usage-analytics.ts).
+    readonly USAGE?: AnalyticsEngineDataset;
   }
 }
 
